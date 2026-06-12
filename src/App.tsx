@@ -1,12 +1,11 @@
-import { useState, useEffect, useRef } from 'react';
-import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import { useState, useEffect } from 'react';
+import { initializeApp } from 'firebase/app';
 import {
   getDatabase,
   ref,
   onValue,
   set,
-  get,
-} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js';
+} from 'firebase/database';
 
 // ─── FIREBASE CONFIG ──────────────────────────────────────────────────────────
 const firebaseConfig = {
@@ -603,7 +602,7 @@ function calcPoints(pick, actual) {
 function computeStandings(groupKey, actualResults) {
   const teams = GROUPS[groupKey].teams;
   const matches = MATCHES_BY_GROUP[groupKey];
-  const table = {};
+  const table: Record<string, { pts: number; gf: number; ga: number; gd: number; w: number; d: number; l: number; mp: number }> = {};
   teams.forEach(
     (t) => (table[t] = { pts: 0, gf: 0, ga: 0, gd: 0, w: 0, d: 0, l: 0, mp: 0 })
   );
@@ -660,10 +659,10 @@ export default function Quiniela2026() {
   const [picks, setPicks] = useState({});
   const [koPicks, setKoPicks] = useState({});
   const [actualResults, setActualResults] = useState({});
-  const [koResults, setKoResults] = useState({});
+  const [koResults, setKoResults] = useState<Record<string, { score: [string, string]; winner?: string; loser?: string }>>({});
   const [activePlayer, setActivePlayer] = useState(1);
-  const [editingMatch, setEditingMatch] = useState(null);
-  const [editResultMatch, setEditResultMatch] = useState(null);
+  const [editingMatch, setEditingMatch] = useState<string | null>(null);
+  const [editResultMatch, setEditResultMatch] = useState<string | null>(null);
   const [editResultVal, setEditResultVal] = useState(['', '']);
   const [editingKOMatch, setEditingKOMatch] = useState(null);
   const [editingKOResult, setEditingKOResult] = useState(null);
@@ -671,7 +670,7 @@ export default function Quiniela2026() {
   const [showAddPlayer, setShowAddPlayer] = useState(false);
   const [tooltip, setTooltip] = useState(null);
   const [syncing, setSyncing] = useState(false);
-  const [lastSync, setLastSync] = useState(null);
+  const [lastSync, setLastSync] = useState<Date | null>(null);
   const [connected, setConnected] = useState(false);
 
   // Init Claude's hardcoded picks
